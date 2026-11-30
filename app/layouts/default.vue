@@ -3,7 +3,7 @@
     <header class="app-header">
       <div class="container app-header__content">
         <NuxtLink class="app-brand" to="/" aria-label="Flow Services - início">
-          <span class="app-brand__mark" aria-hidden="true">F</span>
+          <img class="app-brand__mark" src="/icons/flow-services-192.svg" alt="" aria-hidden="true">
           <span>
             <strong>Flow Services</strong>
             <small>Registro de cultos</small>

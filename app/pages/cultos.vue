@@ -56,7 +56,7 @@ const memberOptions = reactive<Record<ParticipantRole, Member[]>>({ worship: [],
 const selectedMemberIds = reactive<Record<ParticipantRole, string | null>>({ worship: null, word: null, gate: null })
 const memberPending = reactive<Record<ParticipantRole, boolean>>({ worship: false, word: false, gate: false })
 const frequencyDrafts = reactive<Record<FrequencyKey, number>>({ adults: 0, visitors: 0, children: 0, visitingChildren: 0 })
-const frequencySteps = reactive<Record<FrequencyKey, number>>({ adults: 1, visitors: 1, children: 1, visitingChildren: 1 })
+const frequencyOptions = [1, 2, 3, -1, -2, -3] as const
 const observationPending = ref(false)
 const visitorModalOpen = ref(false)
 const visitorPending = ref(false)
@@ -143,24 +143,23 @@ const refreshService = async () => {
   showSaved('Dados atualizados.')
 }
 
-const updateFrequency = async (category: FrequencyKey, direction: 1 | -1) => {
+const closeService = () => {
+  if (loading.value) return
+  service.value = null
+  visitorModalOpen.value = false
+  closeFrequencyMonitor()
+  errorMessage.value = ''
+  savedMessage.value = ''
+}
+
+const updateFrequency = async (category: FrequencyKey, delta: number) => {
   if (!service.value || actionPending.value) return
-  const step = Number(frequencySteps[category])
-
-  if (!Number.isInteger(step) || step < 1 || step > 1000) {
-    errorMessage.value = 'A quantidade deve ser um número inteiro entre 1 e 1000.'
-    frequencySteps[category] = 1
-    return
-  }
-
-  const delta = direction * step
   actionPending.value = true
   errorMessage.value = ''
   try {
     const response = await changeFrequency(service.value.id, category, delta)
     service.value = response.data.service
     syncFrequencyDrafts(response.data.service)
-    showSaved()
   } catch (error) { handleError(error) } finally { actionPending.value = false }
 }
 
@@ -181,7 +180,6 @@ const setFrequencyValue = async (category: FrequencyKey) => {
     const response = await setFrequency(service.value.id, category, value)
     service.value = response.data.service
     syncFrequencyDrafts(response.data.service)
-    showSaved()
   } catch (error) {
     frequencyDrafts[category] = service.value.frequency[category]
     handleError(error)
@@ -307,7 +305,7 @@ const removeMemberFromRole = async (role: ParticipantRole, member: { id: string 
 }
 
 const removeCurrentService = async () => {
-  if (!service.value || !window.confirm('Excluir este culto e todos os dados registrados nele?')) return
+  if (!service.value || !window.confirm('Deseja Excluir as informações do Culto?')) return
   actionPending.value = true
   try {
     await deleteService(service.value.id)
@@ -411,7 +409,7 @@ onBeforeUnmount(closeFrequencyMonitor)
       </div>
     </div>
 
-    <form class="service-selector" @submit.prevent="loadService()">
+    <form v-if="!service && !loading" class="service-selector" @submit.prevent="loadService()">
       <div class="field field--compact"><label for="service-date">Data do culto</label><input id="service-date" v-model="selectedDate" type="date" aria-label="Data do culto" required></div>
       <div class="field field--compact"><label for="service-type">Tipo de culto</label><select id="service-type" v-model="selectedType" aria-label="Tipo de culto"><option v-for="item in serviceTypes" :key="item.value" :value="item.value">{{ item.label }}</option></select></div>
       <button class="button button--primary" type="submit" :disabled="loading">{{ loading ? 'Carregando...' : 'Abrir culto' }}</button>
@@ -432,6 +430,7 @@ onBeforeUnmount(closeFrequencyMonitor)
           </span>
         </div>
         <div class="service-heading__actions">
+          <button class="button button--secondary" type="button" aria-label="Fechar culto" title="Fechar culto" :disabled="actionPending || visitorPending" @click="closeService"><span class="action-label action-label--full">Fechar culto</span><span class="action-icon action-icon--mobile" aria-hidden="true">↩</span><span class="action-label action-label--mobile">Fechar</span></button>
           <button class="button button--monitor" type="button" aria-label="Monitorar frequência" title="Monitorar frequência" @click="openFrequencyMonitor"><span class="action-label action-label--full">Monitorar frequência</span><span class="action-icon action-icon--mobile" aria-hidden="true">◉</span><span class="action-label action-label--mobile">Monitorar</span></button>
           <button class="button button--visitor" type="button" aria-label="Cadastrar visitante" title="Cadastrar visitante" @click="openVisitorModal"><span class="action-label action-label--full">Cadastrar visitante</span><span class="action-icon action-icon--mobile" aria-hidden="true">👤</span><span class="action-label action-label--mobile">Visitante</span></button>
           <button class="button button--whatsapp" type="button" aria-label="Compartilhar no WhatsApp" title="Compartilhar no WhatsApp" @click="shareServiceOnWhatsApp"><span class="action-label action-label--full">Compartilhar no WhatsApp</span><span class="action-icon action-icon--mobile" aria-hidden="true">↗</span><span class="action-label action-label--mobile">WhatsApp</span></button>
@@ -445,11 +444,12 @@ onBeforeUnmount(closeFrequencyMonitor)
           <div class="frequency-grid">
           <article v-for="item in frequencyItems" :key="item.key" class="frequency-card">
             <span>{{ item.label }}</span>
-            <input v-model.number="frequencyDrafts[item.key]" class="frequency-input" type="number" min="0" step="1" :aria-label="`Informar ${item.label}`" @change="setFrequencyValue(item.key)">
+            <div class="frequency-manual-control">
+              <input v-model.number="frequencyDrafts[item.key]" class="frequency-input" type="number" min="0" step="1" :aria-label="`Informar ${item.label}`">
+              <button class="frequency-save-button" type="button" :disabled="actionPending" :aria-label="`Iniciar contagem de ${item.label}`" @click="setFrequencyValue(item.key)">Iniciar</button>
+            </div>
             <div class="counter-actions">
-              <input v-model.number="frequencySteps[item.key]" class="frequency-step-input" type="number" min="1" max="1000" step="1" :aria-label="`Quantidade para alterar ${item.label}`">
-              <button class="counter-button counter-button--decrease" type="button" :aria-label="`Diminuir ${item.label}`" :disabled="actionPending || service.frequency[item.key] === 0" @click="updateFrequency(item.key, -1)">−</button>
-              <button class="counter-button counter-button--increase" type="button" :aria-label="`Aumentar ${item.label}`" :disabled="actionPending" @click="updateFrequency(item.key, 1)">+</button>
+              <button v-for="option in frequencyOptions" :key="option" class="counter-button" :class="option > 0 ? 'counter-button--increase' : 'counter-button--decrease'" type="button" :aria-label="`${option > 0 ? 'Aumentar' : 'Diminuir'} ${item.label} em ${Math.abs(option)}`" :disabled="actionPending || (option < 0 && service.frequency[item.key] < Math.abs(option))" @click="updateFrequency(item.key, option)">{{ option > 0 ? `+${option}` : `−${Math.abs(option)}` }}</button>
             </div>
           </article>
           </div>

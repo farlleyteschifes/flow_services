@@ -81,10 +81,7 @@ button:disabled {
   height: 2.5rem;
   place-items: center;
   border-radius: 0.75rem;
-  background: var(--color-primary);
-  color: white;
-  font-size: 1.25rem;
-  font-weight: 800;
+  object-fit: cover;
 }
 
 .app-brand strong,
@@ -682,30 +679,48 @@ h1 {
   outline: 3px solid rgba(8, 127, 91, 0.16);
 }
 
-.counter-actions {
-  display: grid;
-  grid-template-columns: minmax(4rem, 0.8fr) 1fr 1fr;
-  gap: 0.5rem;
+.frequency-manual-control {
+  display: flex;
+  align-items: stretch;
+  gap: 0.4rem;
 }
 
-.frequency-step-input {
-  width: 100%;
+.frequency-manual-control .frequency-input {
+  min-width: 0;
+}
+
+.frequency-save-button {
   min-height: 2.75rem;
-  padding: 0.5rem;
-  border: 1px solid var(--color-border);
+  padding: 0.5rem 0.65rem;
+  border: 1px solid #f79009;
   border-radius: 0.55rem;
-  background: var(--color-surface);
-  color: var(--color-ink);
-  text-align: center;
+  background: #fef0c7;
+  color: #b54708;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.frequency-save-button:hover:not(:disabled),
+.frequency-save-button:focus-visible:not(:disabled) {
+  border-color: #dc6803;
+  background: #fedf89;
+}
+
+.counter-actions {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.5rem;
 }
 
 .counter-actions button {
   min-height: 2.75rem;
+  min-width: 0;
+  padding: 0.25rem;
   border: 1px solid var(--color-border);
   border-radius: 0.55rem;
   background: #f8fafb;
   color: var(--color-primary-dark);
-  font-size: 1.5rem;
+  font-size: 1rem;
   font-weight: 700;
 }
 
@@ -1199,7 +1214,7 @@ h1 {
   }
 
   .frequency-card {
-    grid-template-columns: 1fr 5rem;
+    grid-template-columns: 1fr auto;
     align-items: center;
     gap: 0.45rem 0.65rem;
     padding: 0.65rem;
@@ -1210,20 +1225,23 @@ h1 {
     font-size: 0.8rem;
   }
 
-  .frequency-input {
+  .frequency-manual-control {
     grid-column: 2;
     grid-row: 1 / span 2;
+  }
+
+  .frequency-manual-control .frequency-input {
+    width: 4.5rem;
     min-height: 2.4rem;
     font-size: 1.1rem;
   }
 
   .counter-actions {
     grid-column: 1 / -1;
-    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 
-  .counter-actions button,
-  .frequency-step-input {
+  .counter-actions button {
     min-height: 2.4rem;
   }
 
