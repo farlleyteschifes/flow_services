@@ -651,10 +651,29 @@ h1 {
   border-radius: 0.75rem;
 }
 
-.frequency-card > span {
+.frequency-card__label,
+.frequency-monitor__label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.frequency-card__label {
   min-height: 2.5rem;
   color: var(--color-muted);
   font-size: 0.875rem;
+}
+
+.frequency-icon {
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 auto;
+  color: var(--color-primary);
+}
+
+.frequency-icon--children,
+.frequency-icon--visitingChildren {
+  color: #6941c6;
 }
 
 .frequency-card strong {
@@ -1047,11 +1066,22 @@ h1 {
   box-shadow: var(--shadow-card);
 }
 
-.frequency-monitor__card span,
+.frequency-monitor__label span,
 .frequency-monitor__totals span {
   color: var(--color-muted);
   font-size: clamp(0.85rem, 2vw, 1rem);
   font-weight: 700;
+}
+
+.frequency-monitor__label .frequency-icon {
+  width: 2.25rem;
+  height: 2.25rem;
+  color: var(--color-primary);
+}
+
+.frequency-monitor__label .frequency-icon--children,
+.frequency-monitor__label .frequency-icon--visitingChildren {
+  color: #6941c6;
 }
 
 .frequency-monitor__card strong,
@@ -1090,6 +1120,13 @@ h1 {
 
 .frequency-monitor__total-general strong {
   color: #087443;
+}
+
+.frequency-monitor__percentages {
+  color: var(--color-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.4;
 }
 
 .frequency-monitor__status {
@@ -1220,7 +1257,7 @@ h1 {
     padding: 0.65rem;
   }
 
-  .frequency-card > span {
+  .frequency-card__label {
     min-height: 0;
     font-size: 0.8rem;
   }

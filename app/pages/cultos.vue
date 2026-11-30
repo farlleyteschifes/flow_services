@@ -85,6 +85,16 @@ const frequencyMonitorTotals = computed(() => {
   }
 })
 
+const frequencyMonitorPercentages = computed(() => {
+  const { members, visitors, general } = frequencyMonitorTotals.value
+  if (!general) return { members: 0, visitors: 0 }
+
+  return {
+    members: Math.round((members / general) * 100),
+    visitors: Math.round((visitors / general) * 100)
+  }
+})
+
 const refreshFrequencyMonitor = async () => {
   if (!frequencyMonitorOpen.value || frequencyMonitorPending.value) return
   frequencyMonitorPending.value = true
@@ -443,7 +453,7 @@ onBeforeUnmount(closeFrequencyMonitor)
         <div class="accordion-content">
           <div class="frequency-grid">
           <article v-for="item in frequencyItems" :key="item.key" class="frequency-card">
-            <span>{{ item.label }}</span>
+            <div class="frequency-card__label"><FrequencyIcon :type="item.key" /><span>{{ item.label }}</span></div>
             <div class="frequency-manual-control">
               <input v-model.number="frequencyDrafts[item.key]" class="frequency-input" type="number" min="0" step="1" :aria-label="`Informar ${item.label}`">
               <button class="frequency-save-button" type="button" :disabled="actionPending" :aria-label="`Iniciar contagem de ${item.label}`" @click="setFrequencyValue(item.key)">Iniciar</button>
@@ -550,7 +560,7 @@ onBeforeUnmount(closeFrequencyMonitor)
 
           <div class="frequency-monitor__cards">
             <article v-for="item in frequencyItems" :key="item.key" class="frequency-monitor__card">
-              <span>{{ item.label }}</span>
+              <div class="frequency-monitor__label"><FrequencyIcon :type="item.key" /><span>{{ item.label }}</span></div>
               <strong>{{ service?.frequency[item.key] ?? 0 }}</strong>
             </article>
           </div>
@@ -567,6 +577,7 @@ onBeforeUnmount(closeFrequencyMonitor)
             <article class="frequency-monitor__total-general">
               <span>Total Geral</span>
               <strong>{{ frequencyMonitorTotals.general }}</strong>
+              <small class="frequency-monitor__percentages">Membros: {{ frequencyMonitorPercentages.members }}% · Visitantes: {{ frequencyMonitorPercentages.visitors }}%</small>
             </article>
           </div>
 
