@@ -21,7 +21,7 @@ export default defineEventHandler(async (event) => {
       onBeforeGenerateToken: async (pathname) => {
         if (!pathname.startsWith(prefix)) throw new Error('Caminho de upload não autorizado.')
         return {
-          access: 'private',
+          access: 'public',
           addRandomSuffix: true,
           allowedContentTypes: [...PHOTO_CONTENT_TYPES],
           maximumSizeInBytes: 15 * 1024 * 1024

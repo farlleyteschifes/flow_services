@@ -11,7 +11,7 @@ export default defineEventHandler(async (event) => {
     const { church } = await getAuthenticatedChurch(event)
     await findOwnedService(getRouterParam(event, 'id'), church._id!)
     const photo = await findOwnedPhoto(getRouterParam(event, 'photoId'), church._id!)
-    await del(photo.pathname, { access: 'private' })
+    await del(photo.pathname)
     await (await servicePhotosCollection()).deleteOne({ _id: photo._id, churchId: church._id! })
     return apiSuccess({ deleted: true })
   } catch (error) {

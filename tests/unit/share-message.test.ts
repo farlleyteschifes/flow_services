@@ -7,6 +7,7 @@ const service: Service = {
   type: 'noite',
   frequency: { adults: 10, visitors: 2, children: 3, visitingChildren: 1 },
   songs: [],
+  photos: [],
   participants: {
     worship: [{ id: '1', name: 'Ana' }],
     word: [{ id: '2', name: 'Bruno' }],
@@ -44,5 +45,17 @@ describe('mensagem de compartilhamento', () => {
     expect(message).toContain('Avulso:Louvor avulso')
     expect(message).not.toContain('Frequência')
     expect(message).not.toContain('Responsáveis')
+  })
+
+  it('inclui cada link público das fotos em uma linha somente quando há fotos', () => {
+    const message = buildServiceShareText({
+      ...service,
+      photos: [
+        { id: 'photo-1', url: 'https://blob.example/foto-1.jpg', contentType: 'image/jpeg', size: 100, createdAt: '2026-11-15' },
+        { id: 'photo-2', url: 'https://blob.example/foto-2.jpg', contentType: 'image/jpeg', size: 100, createdAt: '2026-11-15' }
+      ]
+    }, 'Igreja Central', ['https://blob.example/foto-1.jpg', 'https://blob.example/foto-2.jpg'])
+
+    expect(message).toContain('Há o registro de 2 fotos\nhttps://blob.example/foto-1.jpg\nhttps://blob.example/foto-2.jpg')
   })
 })

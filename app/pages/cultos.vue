@@ -37,8 +37,13 @@ const { messageFor } = useApiError()
 
 const initialNow = new Date()
 const initialBrazilDateTime = getBrazilDateTime(initialNow)
-const selectedDate = ref(initialBrazilDateTime.date)
-const selectedType = ref<ServiceType>(getDefaultServiceType(initialNow))
+const route = useRoute()
+const queryDate = typeof route.query.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(route.query.date) ? route.query.date : undefined
+const queryType = typeof route.query.type === 'string' && serviceTypes.some((item) => item.value === route.query.type)
+  ? route.query.type as ServiceType
+  : undefined
+const selectedDate = ref(queryDate ?? initialBrazilDateTime.date)
+const selectedType = ref<ServiceType>(queryType ?? getDefaultServiceType(initialNow))
 const service = ref<Service | null>(null)
 const loading = ref(false)
 const actionPending = ref(false)
@@ -333,7 +338,8 @@ const removeCurrentService = async () => {
 const shareServiceOnWhatsApp = () => {
   if (!service.value) return
 
-  const message = encodeURIComponent(buildServiceShareText(service.value, church.value?.name ?? 'Igreja'))
+  const photoLinks = service.value.photos.map((photo) => photo.url).filter(Boolean)
+  const message = encodeURIComponent(buildServiceShareText(service.value, church.value?.name ?? 'Igreja', photoLinks))
   window.open(`https://wa.me/?text=${message}`, '_blank', 'noopener,noreferrer')
 }
 
@@ -588,7 +594,7 @@ onBeforeUnmount(closeFrequencyMonitor)
           </div>
           <div v-if="service.photos.length" class="photo-grid">
             <figure v-for="photo in service.photos" :key="photo.id" class="photo-card">
-              <img :src="`/api/photos/${photo.id}`" :alt="`Registro fotográfico do culto de ${formatServiceDate(service.date)}`" loading="lazy">
+              <img :src="photo.url" :alt="`Registro fotográfico do culto de ${formatServiceDate(service.date)}`" loading="lazy">
               <button class="photo-card__remove" type="button" :disabled="photoDeleting === photo.id" :aria-label="'Excluir foto'" @click="removePhoto(photo)">×</button>
             </figure>
           </div>

@@ -18,7 +18,7 @@ export default defineEventHandler(async (event) => {
 
     const photosCollection = await servicePhotosCollection()
     const photos = await photosCollection.find({ churchId: church._id!, serviceId: id }).toArray()
-    await Promise.all(photos.map((photo) => del(photo.pathname, { access: 'private' }).catch(() => undefined)))
+    await Promise.all(photos.map((photo) => del(photo.pathname).catch(() => undefined)))
     await photosCollection.deleteMany({ churchId: church._id!, serviceId: id })
 
     return apiSuccess({ serviceId: id.toHexString(), deleted: true })

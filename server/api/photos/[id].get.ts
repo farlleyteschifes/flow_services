@@ -8,7 +8,7 @@ export default defineEventHandler(async (event) => {
   try {
     const { church } = await getAuthenticatedChurch(event)
     const photo = await findOwnedPhoto(getRouterParam(event, 'id'), church._id!)
-    const blob = await get(photo.pathname, { access: 'private' })
+    const blob = await get(photo.pathname, { access: 'public' })
     if (!blob) {
       setResponseStatus(event, 404)
       return null
