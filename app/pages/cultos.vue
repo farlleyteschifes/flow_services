@@ -63,7 +63,8 @@ const observationPending = ref(false)
 const visitorModalOpen = ref(false)
 const visitorPending = ref(false)
 const visitorDraft = reactive({ name: '', phone: '', observation: '', watchedYoutube: false })
-const photoInput = ref<HTMLInputElement | null>(null)
+const cameraInput = ref<HTMLInputElement | null>(null)
+const galleryInput = ref<HTMLInputElement | null>(null)
 const photoPending = ref(false)
 const photoDeleting = ref<string | null>(null)
 
@@ -399,7 +400,10 @@ const deleteVisitor = async (visitor: Visitor) => {
   }
 }
 
-const openPhotoPicker = () => photoInput.value?.click()
+const openPhotoPicker = (source: 'camera' | 'gallery') => {
+  if (source === 'camera') cameraInput.value?.click()
+  else galleryInput.value?.click()
+}
 
 const photoExtension = (file: File) => {
   if (file.type === 'image/png') return 'png'
@@ -576,8 +580,12 @@ onBeforeUnmount(closeFrequencyMonitor)
         <summary class="accordion-summary"><span><strong>Registro fotográfico</strong><small>{{ service.photos.length }} foto(s) registrada(s)</small></span><span class="accordion-icon" aria-hidden="true">⌄</span></summary>
         <div class="accordion-content photo-section-content">
           <p class="section-helper">Abra a câmera do celular ou escolha imagens da galeria para registrar este culto.</p>
-          <input ref="photoInput" class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" multiple @change="uploadPhotos">
-          <button class="button button--primary" type="button" :disabled="photoPending" @click="openPhotoPicker">{{ photoPending ? 'Enviando fotos...' : 'Abrir câmera / escolher fotos' }}</button>
+          <input ref="cameraInput" class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" multiple @change="uploadPhotos">
+          <input ref="galleryInput" class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp" multiple @change="uploadPhotos">
+          <div class="photo-actions">
+            <button class="button button--primary" type="button" :disabled="photoPending" @click="openPhotoPicker('camera')">{{ photoPending ? 'Enviando fotos...' : 'Abrir câmera' }}</button>
+            <button class="button button--secondary" type="button" :disabled="photoPending" @click="openPhotoPicker('gallery')">Escolher da galeria</button>
+          </div>
           <div v-if="service.photos.length" class="photo-grid">
             <figure v-for="photo in service.photos" :key="photo.id" class="photo-card">
               <img :src="`/api/photos/${photo.id}`" :alt="`Registro fotográfico do culto de ${formatServiceDate(service.date)}`" loading="lazy">
