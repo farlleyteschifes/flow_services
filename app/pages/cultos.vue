@@ -425,14 +425,17 @@ const uploadPhotos = async (event: Event) => {
 
   photoPending.value = true
   errorMessage.value = ''
+  let currentFileName = ''
   try {
     for (const [index, file] of files.entries()) {
+      currentFileName = file.name
       if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
         throw new Error('Use somente fotos JPG, PNG ou WebP.')
       }
       const pathname = `cultos/${church.value?.username}/${service.value.date}/${service.value.type}/foto-${Date.now()}-${index}.${photoExtension(file)}`
       const blob = await upload(pathname, file, {
-        access: 'private',
+        access: 'public',
+        contentType: file.type,
         handleUploadUrl: `/api/services/${service.value.id}/photos/upload`
       })
       await registerPhoto(service.value.id, {
@@ -445,7 +448,9 @@ const uploadPhotos = async (event: Event) => {
     await loadService(false)
     showSaved(`${files.length} foto(s) adicionada(s).`)
   } catch (error) {
-    handleError(error)
+    const message = messageFor(error)
+    errorMessage.value = currentFileName ? `Falha ao enviar ${currentFileName}: ${message}` : message
+    console.error('Falha no upload da foto', error)
   } finally {
     photoPending.value = false
   }

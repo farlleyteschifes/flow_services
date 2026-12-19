@@ -1,5 +1,6 @@
 import { handleUpload, type HandleUploadBody } from '@vercel/blob/client'
 import { getHeaders, getRouterParam, readBody } from 'h3'
+import { badRequest } from '../../../../utils/api-error'
 import { apiError } from '../../../../utils/api-response'
 import { getAuthenticatedChurch } from '../../../../utils/auth'
 import { findOwnedService, photoPrefix, PHOTO_CONTENT_TYPES } from '../../../../utils/service-photos'
@@ -31,6 +32,9 @@ export default defineEventHandler(async (event) => {
 
     return response
   } catch (error) {
+    if (error instanceof Error && error.message.startsWith('Vercel Blob:')) {
+      return apiError(event, badRequest(error.message))
+    }
     return apiError(event, error)
   }
 })
