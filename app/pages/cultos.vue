@@ -17,7 +17,9 @@ import {
   buildSongListShareText,
   formatServiceDate,
   formatVisitorPhone,
-  serviceTypeLabel
+  serviceTypeLabel,
+  getBrazilDateTime,
+  getDefaultServiceType
 } from '~/composables/useService'
 
 definePageMeta({ middleware: 'auth' })
@@ -32,11 +34,10 @@ const {
 } = useService()
 const { messageFor } = useApiError()
 
-const today = new Intl.DateTimeFormat('en-CA', {
-  timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit'
-}).format(new Date())
-const selectedDate = ref(today)
-const selectedType = ref<ServiceType>('noite')
+const initialNow = new Date()
+const initialBrazilDateTime = getBrazilDateTime(initialNow)
+const selectedDate = ref(initialBrazilDateTime.date)
+const selectedType = ref<ServiceType>(getDefaultServiceType(initialNow))
 const service = ref<Service | null>(null)
 const loading = ref(false)
 const actionPending = ref(false)

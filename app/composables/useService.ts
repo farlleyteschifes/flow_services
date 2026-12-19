@@ -57,6 +57,43 @@ export type Service = {
 }
 export type Member = { id: string; name: string; active: boolean }
 
+const BRAZIL_TIME_ZONE = 'America/Sao_Paulo'
+
+type BrazilDateTime = {
+  date: string
+  hour: number
+  minute: number
+}
+
+export function getBrazilDateTime(now = new Date()): BrazilDateTime {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: BRAZIL_TIME_ZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23'
+  }).formatToParts(now)
+  const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]))
+
+  return {
+    date: `${values.year}-${values.month}-${values.day}`,
+    hour: Number(values.hour),
+    minute: Number(values.minute)
+  }
+}
+
+export function getDefaultServiceType(now = new Date()): ServiceType {
+  const { date, hour } = getBrazilDateTime(now)
+  const weekday = new Date(`${date}T00:00:00Z`).getUTCDay()
+
+  if (weekday === 0) return hour < 12 ? 'ebd' : 'noite'
+  if (hour < 11) return 'madrugada'
+  if (hour < 15) return 'meio-dia'
+  return 'noite'
+}
+
 export function serviceTypeLabel(type: ServiceType) {
   return serviceTypes.find((item) => item.value === type)?.label ?? type
 }
