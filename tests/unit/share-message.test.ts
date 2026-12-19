@@ -54,8 +54,8 @@ describe('mensagem de compartilhamento', () => {
         { id: 'photo-1', url: 'https://blob.example/foto-1.jpg', contentType: 'image/jpeg', size: 100, createdAt: '2026-11-15' },
         { id: 'photo-2', url: 'https://blob.example/foto-2.jpg', contentType: 'image/jpeg', size: 100, createdAt: '2026-11-15' }
       ]
-    }, 'Igreja Central', ['https://blob.example/foto-1.jpg', 'https://blob.example/foto-2.jpg'])
+    }, 'Igreja Central', 'https://app.example/fotos/service-1')
 
-    expect(message).toContain('Há o registro de 2 fotos\nhttps://blob.example/foto-1.jpg\nhttps://blob.example/foto-2.jpg')
+    expect(message).toContain('Há o registro de 2 fotos\nhttps://app.example/fotos/service-1')
   })
 })

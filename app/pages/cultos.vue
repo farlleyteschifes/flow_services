@@ -338,8 +338,10 @@ const removeCurrentService = async () => {
 const shareServiceOnWhatsApp = () => {
   if (!service.value) return
 
-  const photoLinks = service.value.photos.map((photo) => photo.url).filter(Boolean)
-  const message = encodeURIComponent(buildServiceShareText(service.value, church.value?.name ?? 'Igreja', photoLinks))
+  const galleryLink = service.value.photos.length
+    ? new URL(`/fotos/${service.value.id}`, window.location.origin).toString()
+    : undefined
+  const message = encodeURIComponent(buildServiceShareText(service.value, church.value?.name ?? 'Igreja', galleryLink))
   window.open(`https://wa.me/?text=${message}`, '_blank', 'noopener,noreferrer')
 }
 

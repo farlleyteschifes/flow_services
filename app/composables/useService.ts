@@ -129,7 +129,7 @@ export function buildVisitorShareText(service: Service, churchName: string) {
   return lines.join('\n')
 }
 
-export function buildServiceShareText(service: Service, churchName: string, photoLinks: string[] = []) {
+export function buildServiceShareText(service: Service, churchName: string, photoGalleryLink?: string) {
   const totalPresent = Object.values(service.frequency).reduce((total, value) => total + value, 0)
   const lines = [
     `*${churchName} — Registro de culto*`,
@@ -152,8 +152,8 @@ export function buildServiceShareText(service: Service, churchName: string, phot
       const names = service.participants[role.key].map((member) => member.name)
       return `${role.label}: ${names.length ? names.join(', ') : 'Nenhum responsável'}`
     }),
-    ...((service.photos?.length ?? 0) && photoLinks.length
-      ? ['', `Há o registro de ${service.photos.length} fotos`, ...photoLinks]
+    ...((service.photos?.length ?? 0) && photoGalleryLink
+      ? ['', `Há o registro de ${service.photos.length} fotos`, photoGalleryLink]
       : [])
   ]
 
