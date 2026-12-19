@@ -1,7 +1,7 @@
 import type { ObjectId } from 'mongodb'
 import { badRequest } from './api-error'
 import { isCalendarDate, isServiceType } from './normalization'
-import { WORSHIP_GROUPS, type Frequency, type ServiceDocument, type ServiceType, type WorshipGroup } from '../database/models'
+import { WORSHIP_GROUPS, type Frequency, type ServiceDocument, type ServicePhotoDocument, type ServiceType, type WorshipGroup } from '../database/models'
 
 export const FREQUENCY_KEYS = ['adults', 'visitors', 'children', 'visitingChildren'] as const
 export type FrequencyKey = (typeof FREQUENCY_KEYS)[number]
@@ -140,7 +140,7 @@ export function emptyParticipants() {
   }
 }
 
-export function serializeService(service: ServiceDocument) {
+export function serializeService(service: ServiceDocument, photos: ServicePhotoDocument[] = []) {
   return {
     id: service._id?.toHexString(),
     date: service.dateKey,
@@ -182,6 +182,13 @@ export function serializeService(service: ServiceDocument) {
         name: member.name
       }))
     },
+    photos: photos.map((photo) => ({
+      id: photo._id?.toHexString(),
+      url: photo.url,
+      contentType: photo.contentType,
+      size: photo.size,
+      createdAt: photo.createdAt
+    })),
     createdAt: service.createdAt,
     updatedAt: service.updatedAt
   }

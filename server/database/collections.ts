@@ -4,6 +4,7 @@ import type {
   MemberDocument,
   SongCollectionDocument,
   ServiceDocument,
+  ServicePhotoDocument,
   SongDocument
 } from './models'
 import { getDatabase } from './mongodb'
@@ -26,4 +27,8 @@ export async function songCollectionsCollection(): Promise<Collection<SongCollec
 
 export async function servicesCollection(): Promise<Collection<ServiceDocument>> {
   return (await getDatabase()).collection<ServiceDocument>('services')
+}
+
+export async function servicePhotosCollection(): Promise<Collection<ServicePhotoDocument>> {
+  return (await getDatabase()).collection<ServicePhotoDocument>('service_photos')
 }

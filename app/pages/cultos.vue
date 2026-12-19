@@ -21,6 +21,7 @@ import {
   getBrazilDateTime,
   getDefaultServiceType
 } from '~/composables/useService'
+import { upload } from '@vercel/blob/client'
 
 definePageMeta({ middleware: 'auth' })
 
@@ -30,7 +31,7 @@ const {
   updateObservation,
   addVisitor, removeVisitor,
   addParticipant, removeParticipant, deleteService, searchSongs, searchCollectionSongs, addGroup,
-  createSong, searchMembers, createMember
+  createSong, searchMembers, createMember, registerPhoto, deletePhoto
 } = useService()
 const { messageFor } = useApiError()
 
@@ -62,6 +63,9 @@ const observationPending = ref(false)
 const visitorModalOpen = ref(false)
 const visitorPending = ref(false)
 const visitorDraft = reactive({ name: '', phone: '', observation: '', watchedYoutube: false })
+const photoInput = ref<HTMLInputElement | null>(null)
+const photoPending = ref(false)
+const photoDeleting = ref<string | null>(null)
 
 const showSaved = (message = 'Alteração salva.') => {
   savedMessage.value = message
@@ -395,6 +399,62 @@ const deleteVisitor = async (visitor: Visitor) => {
   }
 }
 
+const openPhotoPicker = () => photoInput.value?.click()
+
+const photoExtension = (file: File) => {
+  if (file.type === 'image/png') return 'png'
+  if (file.type === 'image/webp') return 'webp'
+  return 'jpg'
+}
+
+const uploadPhotos = async (event: Event) => {
+  const input = event.target as HTMLInputElement
+  const files = Array.from(input.files ?? [])
+  input.value = ''
+  if (!service.value || !files.length || photoPending.value) return
+
+  photoPending.value = true
+  errorMessage.value = ''
+  try {
+    for (const [index, file] of files.entries()) {
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+        throw new Error('Use somente fotos JPG, PNG ou WebP.')
+      }
+      const pathname = `cultos/${church.value?.username}/${service.value.date}/${service.value.type}/foto-${Date.now()}-${index}.${photoExtension(file)}`
+      const blob = await upload(pathname, file, {
+        access: 'private',
+        handleUploadUrl: `/api/services/${service.value.id}/photos/upload`
+      })
+      await registerPhoto(service.value.id, {
+        pathname: blob.pathname,
+        url: blob.url,
+        contentType: file.type,
+        size: file.size
+      })
+    }
+    await loadService(false)
+    showSaved(`${files.length} foto(s) adicionada(s).`)
+  } catch (error) {
+    handleError(error)
+  } finally {
+    photoPending.value = false
+  }
+}
+
+const removePhoto = async (photo: { id: string }) => {
+  if (!service.value || photoDeleting.value || !window.confirm('Excluir esta foto?')) return
+  photoDeleting.value = photo.id
+  try {
+    await deletePhoto(service.value.id, photo.id)
+    service.value.photos = service.value.photos.filter((item) => item.id !== photo.id)
+    showSaved('Foto excluída.')
+  } catch (error) {
+    handleError(error)
+  } finally {
+    photoDeleting.value = null
+  }
+}
+
 const shareVisitorsOnWhatsApp = () => {
   if (!service.value) return
   const message = encodeURIComponent(buildVisitorShareText(service.value, church.value?.name ?? 'Igreja'))
@@ -509,6 +569,22 @@ onBeforeUnmount(closeFrequencyMonitor)
             <p v-else class="empty-state">Nenhum participante.</p>
           </article>
         </div>
+        </div>
+      </details>
+
+      <details class="service-section service-accordion">
+        <summary class="accordion-summary"><span><strong>Registro fotográfico</strong><small>{{ service.photos.length }} foto(s) registrada(s)</small></span><span class="accordion-icon" aria-hidden="true">⌄</span></summary>
+        <div class="accordion-content photo-section-content">
+          <p class="section-helper">Abra a câmera do celular ou escolha imagens da galeria para registrar este culto.</p>
+          <input ref="photoInput" class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" multiple @change="uploadPhotos">
+          <button class="button button--primary" type="button" :disabled="photoPending" @click="openPhotoPicker">{{ photoPending ? 'Enviando fotos...' : 'Abrir câmera / escolher fotos' }}</button>
+          <div v-if="service.photos.length" class="photo-grid">
+            <figure v-for="photo in service.photos" :key="photo.id" class="photo-card">
+              <img :src="`/api/photos/${photo.id}`" :alt="`Registro fotográfico do culto de ${formatServiceDate(service.date)}`" loading="lazy">
+              <button class="photo-card__remove" type="button" :disabled="photoDeleting === photo.id" :aria-label="'Excluir foto'" @click="removePhoto(photo)">×</button>
+            </figure>
+          </div>
+          <p v-else class="empty-state">Nenhuma foto registrada neste culto.</p>
         </div>
       </details>
 

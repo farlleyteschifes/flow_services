@@ -61,7 +61,7 @@ export default defineNuxtConfig({
         'x-content-type-options': 'nosniff',
         'referrer-policy': 'strict-origin-when-cross-origin',
         'x-frame-options': 'SAMEORIGIN',
-        'permissions-policy': 'camera=(), microphone=(), geolocation=()'
+        'permissions-policy': 'camera=(self), microphone=(), geolocation=()'
       }
     },
     '/api/**': {

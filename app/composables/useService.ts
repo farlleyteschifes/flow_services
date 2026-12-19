@@ -45,6 +45,7 @@ export type Song = {
 }
 export type Participant = { id: string; name: string }
 export type Visitor = { id: string; name: string; phone?: string; observation?: string; watchedYoutube?: boolean }
+export type ServicePhoto = { id: string; url: string; contentType: string; size: number; createdAt: string }
 export type Service = {
   id: string
   date: string
@@ -54,6 +55,7 @@ export type Service = {
   songs: Song[]
   visitors: Visitor[]
   participants: Record<ParticipantRole, Participant[]>
+  photos: ServicePhoto[]
 }
 export type Member = { id: string; name: string; active: boolean }
 
@@ -226,10 +228,16 @@ export function useService() {
   const createMember = (name: string) => $fetch<ApiEnvelope<{ member: Member }>>('/api/members', {
     method: 'POST', body: { name }, headers: mutationHeaders()
   })
+  const registerPhoto = (serviceId: string, photo: { pathname: string; url: string; contentType: string; size: number }) => $fetch<ApiEnvelope<{ photo: ServicePhoto }>>(
+    `/api/services/${serviceId}/photos`, { method: 'POST', body: photo, headers: mutationHeaders() }
+  )
+  const deletePhoto = (serviceId: string, photoId: string) => $fetch<ApiEnvelope<{ deleted: boolean }>>(
+    `/api/services/${serviceId}/photos/${photoId}`, { method: 'DELETE', headers: mutationHeaders() }
+  )
 
   return {
     getService, createService, changeFrequency, setFrequency, updateObservation, addVisitor, removeVisitor, addSong, removeSong,
     addParticipant, removeParticipant, deleteService, searchSongs, searchCollectionSongs, addGroup,
-    createSong, searchMembers, createMember
+    createSong, searchMembers, createMember, registerPhoto, deletePhoto
   }
 }

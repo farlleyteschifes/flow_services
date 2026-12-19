@@ -97,3 +97,14 @@ export type ServiceDocument = {
   createdAt: Date
   updatedAt: Date
 }
+
+export type ServicePhotoDocument = {
+  _id?: ObjectId
+  churchId: ObjectId
+  serviceId: ObjectId
+  pathname: string
+  url: string
+  contentType: string
+  size: number
+  createdAt: Date
+}

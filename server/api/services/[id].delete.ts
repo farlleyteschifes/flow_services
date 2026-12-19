@@ -1,4 +1,6 @@
+import { del } from '@vercel/blob'
 import { servicesCollection } from '../../database/collections'
+import { servicePhotosCollection } from '../../database/collections'
 import { notFound } from '../../utils/api-error'
 import { apiError, apiSuccess } from '../../utils/api-response'
 import { getAuthenticatedChurch } from '../../utils/auth'
@@ -13,6 +15,11 @@ export default defineEventHandler(async (event) => {
     if (result.deletedCount !== 1) {
       return apiError(event, notFound('Culto não encontrado.'))
     }
+
+    const photosCollection = await servicePhotosCollection()
+    const photos = await photosCollection.find({ churchId: church._id!, serviceId: id }).toArray()
+    await Promise.all(photos.map((photo) => del(photo.pathname, { access: 'private' }).catch(() => undefined)))
+    await photosCollection.deleteMany({ churchId: church._id!, serviceId: id })
 
     return apiSuccess({ serviceId: id.toHexString(), deleted: true })
   } catch (error) {

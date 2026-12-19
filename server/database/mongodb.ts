@@ -73,6 +73,14 @@ async function ensureIndexes(database: Db) {
       { churchId: 1, dateKey: 1 },
       { name: 'service_church_date_lookup' }
     ),
+    database.collection('service_photos').createIndex(
+      { churchId: 1, serviceId: 1, createdAt: 1 },
+      { name: 'service_photos_order' }
+    ),
+    database.collection('service_photos').createIndex(
+      { pathname: 1 },
+      { unique: true, name: 'service_photo_pathname_unique' }
+    ),
     database.collection('coletaneas').createIndex(
       { collectionName: 1, songNumber: 1, songName: 1 },
       { name: 'coletanea_song_lookup' }
