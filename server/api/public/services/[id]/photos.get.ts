@@ -24,6 +24,7 @@ export default defineEventHandler(async (event) => {
         churchName: church?.name ?? 'Igreja',
         date: service.dateKey,
         type: service.type,
+        frequency: service.frequency,
         photos: photos.map((photo) => ({
           id: photo._id?.toHexString(),
           url: photo.url,

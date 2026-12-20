@@ -12,6 +12,12 @@ type Gallery = {
   churchName: string
   date: string
   type: 'madrugada' | 'meio-dia' | 'noite' | 'ebd'
+  frequency: {
+    adults: number
+    visitors: number
+    children: number
+    visitingChildren: number
+  }
   photos: GalleryPhoto[]
 }
 
@@ -25,6 +31,21 @@ if (error.value || !data.value?.data.gallery) {
 const gallery = computed(() => data.value!.data.gallery)
 const galleryTitle = computed(() => `${gallery.value.churchName} — Registro fotográfico`)
 const galleryDescription = computed(() => `${gallery.value.photos.length} fotos do culto de ${formatServiceDate(gallery.value.date)}.`)
+const frequencyCards = [
+  { key: 'adults', label: 'Membros adultos' },
+  { key: 'visitors', label: 'Membros visitantes' },
+  { key: 'children', label: 'Crianças membros' },
+  { key: 'visitingChildren', label: 'Crianças visitantes' }
+] as const
+const frequencySummary = computed(() => {
+  const frequency = gallery.value.frequency
+  const visitors = frequency.visitors + frequency.visitingChildren
+  const total = frequency.adults + frequency.visitors + frequency.children + frequency.visitingChildren
+  return {
+    total,
+    visitorPercentage: total ? Math.round((visitors / total) * 100) : 0
+  }
+})
 
 useSeoMeta({
   title: galleryTitle,
@@ -46,6 +67,18 @@ useSeoMeta({
       <p class="public-gallery__context">{{ formatServiceDate(gallery.date) }} · {{ serviceTypeLabel(gallery.type) }}</p>
       <p class="public-gallery__count">{{ gallery.photos.length }} foto(s)</p>
     </div>
+
+    <section class="public-gallery__frequency" aria-label="Frequência do culto">
+      <article v-for="item in frequencyCards" :key="item.key" class="public-gallery__frequency-card">
+        <span>{{ item.label }}</span>
+        <strong>{{ gallery.frequency[item.key] }}</strong>
+      </article>
+      <article class="public-gallery__frequency-card public-gallery__frequency-card--total">
+        <span>Total geral</span>
+        <strong>{{ frequencySummary.total }}</strong>
+        <small>{{ frequencySummary.visitorPercentage }}% de visitantes</small>
+      </article>
+    </section>
 
     <div class="public-gallery__grid">
       <a v-for="(photo, index) in gallery.photos" :key="photo.id" class="public-gallery__photo" :href="photo.url" target="_blank" rel="noopener noreferrer">
