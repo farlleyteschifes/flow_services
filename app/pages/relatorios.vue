@@ -38,6 +38,14 @@ const weeklyAverage = computed(() => {
   const weeks = report.value?.byWeek ?? []
   return weeks.length ? Number((weeks.reduce((sum, week) => sum + week.average, 0) / weeks.length).toFixed(2)) : 0
 })
+const overallAdultParticipation = computed(() => {
+  const total = church.value?.memberCounts?.adults ?? 0
+  return total && report.value ? Number(((report.value.averages.adults / total) * 100).toFixed(2)) : 0
+})
+const overallChildParticipation = computed(() => {
+  const total = church.value?.memberCounts?.children ?? 0
+  return total && report.value ? Number(((report.value.averages.children / total) * 100).toFixed(2)) : 0
+})
 const weekdayChartLabel = (label: string) => ({
   'Domingo — EBD': 'EBD',
   'Domingo — Culto à noite': 'D Noite',
@@ -132,11 +140,11 @@ onMounted(() => {
       </div>
       <div class="report-metric-grid">
         <article class="report-metric report-metric--highlight"><span>Média do período</span><strong>{{ formatNumber(report.averages.total) }}</strong><small>pessoas por culto</small></article>
-        <article class="report-metric"><span>Membros adultos</span><strong>{{ formatNumber(report.averages.adults) }}</strong><small>média por culto</small></article>
-        <article class="report-metric"><span>Crianças membros</span><strong>{{ formatNumber(report.averages.children) }}</strong><small>média por culto</small></article>
-        <article class="report-metric"><span>Visitantes</span><strong>{{ formatNumber(report.averages.visitors) }}</strong><small>média por culto</small></article>
-        <article class="report-metric"><span>Crianças visitantes</span><strong>{{ formatNumber(report.averages.visitingChildren) }}</strong><small>média por culto</small></article>
-        <article class="report-metric report-metric--visitor"><span>Percentual de visitantes</span><strong>{{ formatNumber(report.visitorPercentage) }}%</strong><small>do total de presentes</small></article>
+        <article class="report-metric"><span>M Adultos · {{ formatNumber(overallAdultParticipation) }}% participantes</span><strong>{{ formatNumber(report.averages.adults) }}</strong><small>média por culto</small></article>
+        <article class="report-metric"><span>M CIAS · {{ formatNumber(overallChildParticipation) }}% participantes</span><strong>{{ formatNumber(report.averages.children) }}</strong><small>média por culto</small></article>
+        <article class="report-metric"><span>Vis</span><strong>{{ formatNumber(report.averages.visitors) }}</strong><small>média por culto</small></article>
+        <article class="report-metric"><span>CIAS Vis</span><strong>{{ formatNumber(report.averages.visitingChildren) }}</strong><small>média por culto</small></article>
+        <article class="report-metric report-metric--visitor"><span>% Vis</span><strong>{{ formatNumber(report.visitorPercentage) }}%</strong><small>do total de presentes</small></article>
       </div>
 
       <section class="report-section">
@@ -159,7 +167,7 @@ onMounted(() => {
             </g>
           </svg>
         </div>
-        <div class="report-table-wrap"><table class="report-table"><thead><tr><th>Dia</th><th>Cultos</th><th>Membros adultos</th><th>Crianças membros</th><th>Visitantes</th><th>Crianças visitantes</th><th>% visitantes</th><th>Média total</th></tr></thead><tbody><tr v-for="day in visibleWeekdays" :key="day.label"><td>{{ weekdayDisplayLabel(day.label) }}</td><td>{{ day.services }}</td><td>{{ formatNumber(day.adults) }}</td><td>{{ formatNumber(day.children) }}</td><td>{{ formatNumber(day.visitors) }}</td><td>{{ formatNumber(day.visitingChildren) }}</td><td>{{ formatNumber(day.visitorPercentage) }}%</td><td><strong>{{ formatNumber(day.average) }}</strong></td></tr></tbody></table></div>
+        <div class="report-table-wrap"><table class="report-table"><thead><tr><th>Dia</th><th>Cultos</th><th>M Adultos</th><th>M CIAS</th><th>Vis</th><th>CIAS Vis</th><th>% Vis</th><th>Média total</th></tr></thead><tbody><tr v-for="day in visibleWeekdays" :key="day.label"><td>{{ weekdayDisplayLabel(day.label) }}</td><td>{{ day.services }}</td><td>{{ formatNumber(day.adults) }}</td><td>{{ formatNumber(day.children) }}</td><td>{{ formatNumber(day.visitors) }}</td><td>{{ formatNumber(day.visitingChildren) }}</td><td>{{ formatNumber(day.visitorPercentage) }}%</td><td><strong>{{ formatNumber(day.average) }}</strong></td></tr></tbody></table></div>
       </section>
 
       <section class="report-section">
@@ -185,7 +193,7 @@ onMounted(() => {
             </g>
           </svg>
         </div>
-        <div class="report-table-wrap"><table class="report-table"><thead><tr><th>Cultos</th><th>Média membros adultos</th><th>% participação</th><th>Média membros crianças</th><th>% participação</th><th>Subtotal membros</th><th>% participação total</th></tr></thead><tbody><tr v-for="day in visibleWeekdays" :key="`comparison-${day.label}`"><td>{{ weekdayDisplayLabel(day.label) }}</td><template v-if="day.services"><td>{{ formatNumber(day.adults) }}</td><td>{{ formatNumber(day.adultParticipation) }}%</td><td>{{ formatNumber(day.children) }}</td><td>{{ formatNumber(day.childParticipation) }}%</td><td>{{ formatNumber(day.memberAverage) }}</td><td>{{ formatNumber(day.memberParticipation) }}%</td></template><template v-else><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></template></tr></tbody></table></div>
+        <div class="report-table-wrap"><table class="report-table"><thead><tr><th>Cultos</th><th>M Adultos</th><th>% Part.</th><th>M CIAS</th><th>% Part.</th><th>Subtotal</th><th>% Part. total</th></tr></thead><tbody><tr v-for="day in visibleWeekdays" :key="`comparison-${day.label}`"><td>{{ weekdayDisplayLabel(day.label) }}</td><template v-if="day.services"><td>{{ formatNumber(day.adults) }}</td><td>{{ formatNumber(day.adultParticipation) }}%</td><td>{{ formatNumber(day.children) }}</td><td>{{ formatNumber(day.childParticipation) }}%</td><td>{{ formatNumber(day.memberAverage) }}</td><td>{{ formatNumber(day.memberParticipation) }}%</td></template><template v-else><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></template></tr></tbody></table></div>
       </section>
 
       <section class="report-section">
@@ -206,7 +214,7 @@ onMounted(() => {
             </g>
           </svg>
         </div>
-        <div v-if="report.byWeek.length" class="report-table-wrap"><table class="report-table"><thead><tr><th>Semana</th><th>Cultos</th><th>Membros adultos</th><th>Crianças membros</th><th>Visitantes</th><th>Crianças visitantes</th><th>% visitantes</th><th>Média total</th></tr></thead><tbody><tr v-for="week in report.byWeek" :key="week.label"><td>{{ week.label }}</td><td>{{ week.services }}</td><td>{{ formatNumber(week.adults) }}</td><td>{{ formatNumber(week.children) }}</td><td>{{ formatNumber(week.visitors) }}</td><td>{{ formatNumber(week.visitingChildren) }}</td><td>{{ formatNumber(week.visitorPercentage) }}%</td><td><strong>{{ formatNumber(week.average) }}</strong></td></tr></tbody></table></div>
+        <div v-if="report.byWeek.length" class="report-table-wrap"><table class="report-table"><thead><tr><th>Semana</th><th>Cultos</th><th>M Adultos</th><th>M CIAS</th><th>Vis</th><th>CIAS Vis</th><th>% Vis</th><th>Média total</th></tr></thead><tbody><tr v-for="week in report.byWeek" :key="week.label"><td>{{ week.label }}</td><td>{{ week.services }}</td><td>{{ formatNumber(week.adults) }}</td><td>{{ formatNumber(week.children) }}</td><td>{{ formatNumber(week.visitors) }}</td><td>{{ formatNumber(week.visitingChildren) }}</td><td>{{ formatNumber(week.visitorPercentage) }}%</td><td><strong>{{ formatNumber(week.average) }}</strong></td></tr></tbody></table></div>
         <p v-else class="empty-state">Nenhum culto registrado neste período.</p>
       </section>
     </template>

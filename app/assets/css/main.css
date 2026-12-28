@@ -659,6 +659,7 @@ h1 {
 .report-metric span,
 .report-metric small {
   color: var(--color-muted);
+  overflow-wrap: anywhere;
 }
 
 .report-metric strong {
@@ -1662,6 +1663,12 @@ h1 {
   .report-metric {
     min-height: 115px;
     padding: 0.9rem;
+  }
+
+  .report-metric span,
+  .report-metric small {
+    font-size: 0.72rem;
+    line-height: 1.25;
   }
 
   .report-metric strong {
