@@ -30,6 +30,7 @@ export default defineEventHandler(async (event) => {
       username,
       usernameNormalized: username,
       passwordHash: await hashPassword(password),
+      memberCounts: { adults: 0, children: 0 },
       sessionVersion: 1,
       createdAt: now,
       updatedAt: now

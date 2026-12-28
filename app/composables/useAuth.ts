@@ -4,6 +4,7 @@ type AuthResponse = {
       id: string
       name: string
       username: string
+        memberCounts: { adults: number; children: number }
     }
     csrfToken?: string
   }

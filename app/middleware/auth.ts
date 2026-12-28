@@ -9,6 +9,7 @@ export default defineNuxtRouteMiddleware(async () => {
           id: string
           name: string
           username: string
+          memberCounts: { adults: number; children: number }
         }
         csrfToken?: string
       }

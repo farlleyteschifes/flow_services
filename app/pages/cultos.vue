@@ -492,6 +492,7 @@ onBeforeUnmount(closeFrequencyMonitor)
     <div class="service-toolbar">
       <div class="service-toolbar__title"><p class="eyebrow">{{ church?.name }}</p><h1>Registro de culto</h1></div>
       <div class="toolbar-actions">
+        <NuxtLink class="button button--secondary" to="/relatorios">Relatório</NuxtLink>
         <button class="button button--secondary" type="button" :disabled="loading" @click="refreshService">Atualizar</button>
         <button class="button button--secondary" type="button" @click="logoutAndRedirect">Sair</button>
       </div>

@@ -16,6 +16,10 @@ export type ChurchDocument = {
   username: string
   usernameNormalized: string
   passwordHash: string
+  memberCounts?: {
+    adults: number
+    children: number
+  }
   sessionVersion: number
   createdAt: Date
   updatedAt: Date

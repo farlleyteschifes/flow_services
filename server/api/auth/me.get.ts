@@ -9,7 +9,8 @@ export default defineEventHandler(async (event) => {
       church: {
         id: church._id?.toHexString(),
         name: church.name,
-        username: church.username
+        username: church.username,
+        memberCounts: church.memberCounts ?? { adults: 0, children: 0 }
       },
       csrfToken: getCsrfToken(event)
     })
